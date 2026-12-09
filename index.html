@@ -73,11 +73,10 @@
 
     <section class="section booking" id="marcar">
       <div class="booking-head"><p class="eyebrow dark"><span></span> Marcação</p><h2>Marca o teu<br><em>próximo corte.</em></h2></div>
-      <div class="booking-panel">
-        <div class="booking-step"><span class="step-label">01</span><div><h3>Escolhe o serviço</h3><p>Todos os horários têm 1 hora de duração.</p></div><label class="select-wrap"><span>Serviço</span><select id="serviceSelect"><option value="Rapar|10">Rapar — 10€</option><option value="Corte simples / social|12">Corte simples / social — 12€</option><option value="Cortes técnicos com degrade|14">Cortes técnicos com degradê — 14€</option><option value="Barba|8">Barba — 8€</option><option value="Cabelo e Barba|18">Cabelo e barba — 18€</option><option value="Rapar e Barba|16">Rapar e barba — 16€</option></select></label></div>
-        <div class="booking-step"><span class="step-label">02</span><div><h3>Escolhe a data</h3><p>Horário: 09:00 às 19:00.</p></div><label class="date-wrap"><span>Data</span><input id="bookingDate" type="date"></label></div>
-        <div class="booking-step time-step"><span class="step-label">03</span><div><h3>Escolhe o horário</h3><p>Intervalo de almoço: 12:00 às 14:00.</p></div><div class="time-grid" id="timeGrid"></div></div>
-        <button class="button button-gold booking-confirm" id="confirmBooking" type="button" disabled>Confirmar no WhatsApp <span>↗</span></button>
+      <div class="booking-calendar">
+        <!-- Google Calendar Appointment Scheduling begin -->
+        <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3xEgXfrlrc__GsODEFG1era8oQqIEOOe4nkJTxgwxGctj5xJzXhkx5dACsL-iy2EWgffy0qJFl?gv=true" style="border: 0" width="100%" height="600" frameborder="0" title="Marcação de horários — X-Treme Cut" loading="lazy"></iframe>
+        <!-- end Google Calendar Appointment Scheduling -->
       </div>
     </section>
 
