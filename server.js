@@ -66,7 +66,7 @@ db.exec(`
 // legacy database by validating and recreating only the sessions table if needed.
 
 async function ensureAdmin() {
-  const username = process.env.ADMIN_USERNAME || "admin";
+  const username = "admin";
   const password = process.env.ADMIN_PASSWORD;
   if (!password && IS_PRODUCTION) throw new Error("ADMIN_PASSWORD is required in production");
   const row = db.prepare("SELECT id FROM admin_users WHERE username=?").get(username);

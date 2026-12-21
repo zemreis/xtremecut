@@ -43,7 +43,7 @@ export default async (event) => {
     const body = parseJson(event);
     if (!body) return response(400, { error: "Pedido inválido" });
     const configured = process.env.ADMIN_PASSWORD;
-    const username = process.env.ADMIN_USERNAME || "admin";
+    const username = "admin";
     if (!configured) return response(503, { error: "Painel não configurado" });
     if (!secureEqual(body.username || "", username) || !secureEqual(body.password || "", configured)) {
       return response(401, { error: "Credenciais inválidas" });

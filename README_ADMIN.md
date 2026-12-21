@@ -5,7 +5,6 @@
 ```powershell
 cd C:\Users\jmaal\OpenCode\x_treme_cut
 npm.cmd install
-$env:ADMIN_USERNAME="admin"
 $env:ADMIN_PASSWORD="uma-palavra-passe-com-pelo-menos-14-caracteres"
 $env:NODE_ENV="development"
 node server.js
