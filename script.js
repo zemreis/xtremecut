@@ -67,7 +67,7 @@ confirmButton.addEventListener("click", () => {
   const [service, price] = serviceSelect.value.split("|");
   const date = new Date(`${dateInput.value}T12:00:00`);
   const dateText = date.toLocaleDateString("pt-PT", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
-  const message = `Olá! Gostaria de marcar:\n\nServiço: ${service}\nPreço: ${price}€\nDia: ${dateText}\nHora: ${selectedTime}\n\nBarbearia: X-Treme Cut — Golden Hair, Alter do Chão`;
+  const message = `Olá! Gostaria de marcar:\n\nServiço: ${service}\nPreço: ${price}€\nDia: ${dateText}\nHora: ${selectedTime}\n\nBarbearia: Xtreme Cut by Paulo Ferreira — Alter do Chão`;
   window.open(`https://wa.me/351918089076?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 });
 
