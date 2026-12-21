@@ -32,6 +32,21 @@ O administrador pode:
 - Rever o registo de auditoria.
 - Alterar a palavra-passe.
 
+## Sincronização automática com Google Calendar
+
+O painel sincroniza automaticamente ao iniciar sessão e a cada 60 segundos.
+
+1. Criar um projeto no Google Cloud Console.
+2. Ativar a API Google Calendar.
+3. Criar uma conta de serviço e obter o ficheiro JSON.
+4. Codificar o JSON inteiro em Base64.
+5. Partilhar o calendário usado pelo Google Agendamento com o email da conta de serviço, concedendo acesso para ver eventos.
+6. Na Netlify, configurar:
+   - `GOOGLE_CALENDAR_ID` — ID do calendário, normalmente um email terminado em `@group.calendar.google.com` ou `@gmail.com`.
+   - `GOOGLE_SERVICE_ACCOUNT_JSON` — JSON da conta de serviço codificado em Base64.
+
+O botão “Nova marcação no Google” abre a página oficial de agendamento. Assim o Google verifica horários ocupados antes de aceitar uma marcação e evita conflitos e duplicações. O botão “Sincronizar Google” pode ser usado para atualização imediata.
+
 ## Importante
 
 Mudar a palavra-passe termina todas as sessões existentes. Guardar o ficheiro `.env` fora do repositório e fazer cópia segura da pasta `data/`.

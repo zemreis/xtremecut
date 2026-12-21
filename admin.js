@@ -1,6 +1,7 @@
 "use strict";
 
 let csrf = "";
+const GOOGLE_APPOINTMENTS_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3xEgXfrlrc__GsODEFG1era8oQqIEOOe4nkJTxgwxGctj5xJzXhkx5dACsL-iy2EWgffy0qJFl?gv=true";
 const loginView = document.getElementById("loginView");
 const adminView = document.getElementById("adminView");
 
@@ -21,7 +22,10 @@ async function checkSession() {
     document.getElementById("adminUser").textContent = me.username;
     loginView.hidden = true;
     adminView.hidden = false;
+    syncCalendarAutomatically();
     loadAppointments();
+    window.clearInterval(window.xtremeSyncInterval);
+    window.xtremeSyncInterval = window.setInterval(syncCalendarAutomatically, 60000);
   } catch (_) {
     loginView.hidden = false;
     adminView.hidden = true;
@@ -89,14 +93,28 @@ function escapeHtml(value) { const div = document.createElement("div"); div.text
 
 document.getElementById("statusFilter").addEventListener("change", loadAppointments);
 
+async function syncCalendarAutomatically(showResult = false) {
+  const button = document.getElementById("syncCalendar");
+  try {
+    const result = await api("/api/admin/google-calendar/sync", { method: "POST", body: "{}" });
+    if (showResult) alert(`Sincronizadas: ${result.imported} novas, ${result.updated} atualizadas.`);
+    await loadAppointments();
+  } catch (error) {
+    if (showResult) alert(error.message);
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Sincronizar Google";
+    }
+  }
+}
+
 document.getElementById("syncCalendar").addEventListener("click", async () => {
   const button = document.getElementById("syncCalendar");
   button.disabled = true;
   button.textContent = "A sincronizar...";
   try {
-    const result = await api("/api/admin/google-calendar/sync", { method: "POST", body: "{}" });
-    alert(`Sincronizadas: ${result.imported} novas, ${result.updated} atualizadas.`);
-    loadAppointments();
+    await syncCalendarAutomatically(true);
   } catch (error) { alert(error.message); }
   button.disabled = false;
   button.textContent = "Sincronizar Google";
@@ -124,7 +142,9 @@ document.getElementById("appointmentsBody").addEventListener("click", async (eve
 });
 
 const dialog = document.getElementById("appointmentDialog");
-document.getElementById("newAppointment").addEventListener("click", () => dialog.showModal());
+document.getElementById("newAppointment").addEventListener("click", () => {
+  window.open(GOOGLE_APPOINTMENTS_URL, "_blank", "noopener,noreferrer");
+});
 document.getElementById("appointmentForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const body = Object.fromEntries(new FormData(event.currentTarget));

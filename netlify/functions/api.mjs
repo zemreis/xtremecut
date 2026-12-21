@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { google } from "googleapis";
 
 const COOKIE = "xtreme_admin_session";
 
@@ -91,6 +92,61 @@ export default async (request) => {
   }
 
   let appointments = (await store.get("appointments", { type: "json" })) || [];
+
+  if (pathname === "/api/admin/google-calendar/sync" && method === "POST") {
+    const calendarId = process.env.GOOGLE_CALENDAR_ID;
+    if (!calendarId || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+      return json(503, { error: "Google Calendar não configurado. Define GOOGLE_CALENDAR_ID e GOOGLE_SERVICE_ACCOUNT_JSON." });
+    }
+
+    try {
+      const credentials = JSON.parse(Buffer.from(process.env.GOOGLE_SERVICE_ACCOUNT_JSON, "base64").toString("utf8"));
+      const auth = new google.auth.GoogleAuth({ credentials, scopes: ["https://www.googleapis.com/auth/calendar.readonly"] });
+      const calendar = google.calendar({ version: "v3", auth });
+      const now = new Date();
+      const events = await calendar.events.list({
+        calendarId,
+        timeMin: new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000).toISOString(),
+        timeMax: new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        singleEvents: true,
+        orderBy: "startTime",
+        maxResults: 250
+      });
+
+      let imported = 0;
+      let updated = 0;
+      for (const event of events.data.items || []) {
+        const start = event.start?.dateTime || (event.start?.date ? `${event.start.date}T09:00:00Z` : null);
+        if (!start) continue;
+        const attendee = event.attendees?.find((item) => item.email && item.responseStatus !== "declined") || null;
+        const description = String(event.description || "");
+        const phoneMatch = description.match(/(?:\+?[0-9][0-9 ()-]{8,24}[0-9])/);
+        const phone = phoneMatch ? phoneMatch[0].replace(/[^0-9]/g, "") : "Não informado";
+        const clientName = attendee?.displayName || attendee?.email?.split("@")[0] || event.summary || "Cliente";
+        const service = event.summary || "Marcação Google Calendar";
+        const notes = [attendee?.email ? `Email: ${attendee.email}` : "", description].filter(Boolean).join("\n").slice(0, 1000);
+        const eventStatus = event.status === "cancelled" ? "cancelled" : "confirmed";
+        const index = appointments.findIndex((item) => item.googleEventId === event.id);
+
+        if (index >= 0) {
+          appointments[index] = { ...appointments[index], clientName, phone, service, appointmentAt: new Date(start).toISOString(), notes, status: eventStatus, updatedAt: new Date().toISOString() };
+          updated++;
+        } else if (eventStatus !== "cancelled") {
+          appointments.push({
+            id: crypto.randomUUID(), googleEventId: event.id, clientName, phone, service,
+            appointmentAt: new Date(start).toISOString(), notes, status: "confirmed",
+            createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+          });
+          imported++;
+        }
+      }
+
+      await store.setJSON("appointments", appointments);
+      return json(200, { ok: true, imported, updated });
+    } catch (error) {
+      return json(502, { error: `Falha ao sincronizar o Google Calendar: ${error.message}` });
+    }
+  }
 
   if (pathname === "/api/admin/appointments" && method === "GET") {
     const status = url.searchParams.get("status") || "";
