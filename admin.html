@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel | Xtreme Cut</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="images/xtreme-logo.png"><link rel="stylesheet" href="admin.css">
+<script src="admin.js" defer></script></head>
+<body>
+<main id="loginView" class="login-view">
+  <section class="login-card">
+    <img src="images/xtreme-logo.png" alt="Xtreme Cut"><p class="kicker">Área reservada</p><h1>Painel administrativo</h1>
+    <form id="loginForm"><label>Utilizador<input name="username" autocomplete="username" required></label><label>Palavra-passe<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="loginError" class="error" role="alert"></p></form>
+  </section>
+</main>
+
+<main id="adminView" class="admin-shell" hidden>
+  <aside class="sidebar"><img src="images/xtreme-logo.png" alt="Xtreme Cut"><strong>Xtreme Cut</strong><nav><button class="nav-active" data-view="appointments">Marcações</button><button data-view="audit">Auditoria</button><button data-view="security">Segurança</button></nav><button id="logoutButton" class="logout">Terminar sessão</button></aside>
+  <section class="admin-main">
+    <header class="admin-header"><div><p class="kicker">Xtreme Cut</p><h1 id="viewTitle">Marcações</h1></div><div id="adminUser" class="admin-user"></div></header>
+
+    <section id="appointmentsView" class="view-panel">
+      <div class="toolbar"><div><label>Estado<select id="statusFilter"><option value="">Todas</option><option value="confirmed">Confirmadas</option><option value="completed">Concluídas</option><option value="cancelled">Canceladas</option></select></label></div><div class="toolbar-actions"><button id="syncCalendar" class="secondary">Sincronizar Google</button><button id="newAppointment" class="primary">Nova marcação</button></div></div>
+      <div class="stats"><article><span>Hoje</span><strong id="todayCount">0</strong></article><article><span>Próximas</span><strong id="upcomingCount">0</strong></article><article><span>Esta semana</span><strong id="weekCount">0</strong></article></div>
+      <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Data</th><th>Estado</th><th>Informações</th><th>Ações</th></tr></thead><tbody id="appointmentsBody"></tbody></table></div>
+    </section>
+
+    <section id="auditView" class="view-panel" hidden><div class="table-wrap"><table><thead><tr><th>Data</th><th>Ação</th><th>Detalhes</th><th>IP</th></tr></thead><tbody id="auditBody"></tbody></table></div></section>
+
+    <section id="securityView" class="view-panel" hidden><article class="security-card"><h2>Alterar palavra-passe</h2><p>Utilize uma palavra-passe única com pelo menos 14 caracteres.</p><form id="passwordForm"><label>Nova palavra-passe<input name="password" type="password" minlength="14" required></label><button type="submit" class="primary">Atualizar</button></form><p id="passwordMessage"></p></article></section>
+  </section>
+</main>
+
+<dialog id="appointmentDialog"><form id="appointmentForm" method="dialog"><button class="dialog-close" value="cancel" aria-label="Fechar">×</button><h2>Nova marcação</h2><label>Nome do cliente<input name="clientName" maxlength="120" required></label><label>Telefone, com indicativo<input name="phone" placeholder="351912345678" maxlength="25" required></label><label>Serviço<select name="service"><option>Rapar</option><option>Corte simples / social</option><option>Cortes técnicos com degradê</option><option>Barba</option><option>Cabelo e Barba</option><option>Rapar e Barba</option></select></label><label>Data e hora<input name="appointmentAt" type="datetime-local" required></label><label>Notas<textarea name="notes" maxlength="1000"></textarea></label><button type="submit" class="primary">Guardar marcação</button></form></dialog>
+</body></html>
