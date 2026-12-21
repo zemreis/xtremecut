@@ -28,7 +28,7 @@ A aplicação foi preparada com um painel administrativo protegido no servidor. 
 O painel suporta dois modos:
 
 1. **Manual:** gera uma ligação `wa.me` com mensagem pré-preenchida.
-2. **Automático:** usa Twilio WhatsApp quando `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` e `TWILIO_WHATSAPP_FROM` estão configurados.
+2. **Manual:** o administrador cria uma mensagem personalizada para o cliente e abre o WhatsApp nesse cliente.
 
 Quando o modo automático está ativo, o servidor tenta enviar lembrete aproximadamente 24 horas antes e 2 horas antes da marcação.
 
@@ -36,7 +36,7 @@ Quando o modo automático está ativo, o servidor tenta enviar lembrete aproxima
 
 - Configurar `ADMIN_PASSWORD` forte e nunca colocá-lo no repositório.
 - Configurar `NODE_ENV=production` e HTTPS público.
-- Configurar `TWILIO_*` apenas em variáveis de ambiente do servidor.
+- Os lembretes são enviados manualmente; não é necessário configurar credenciais de WhatsApp ou Twilio.
 - Fazer cópias de segurança cifradas da pasta `data/`.
 - Não enviar nem guardar dados médicos ou outros dados sensíveis.
 - Rever periodicamente `/admin` e o registo de auditoria.

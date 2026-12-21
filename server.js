@@ -66,14 +66,20 @@ db.exec(`
 // legacy database by validating and recreating only the sessions table if needed.
 
 async function ensureAdmin() {
-  const row = db.prepare("SELECT id FROM admin_users LIMIT 1").get();
-  if (row) return;
+  const username = process.env.ADMIN_USERNAME || "admin";
   const password = process.env.ADMIN_PASSWORD;
   if (!password && IS_PRODUCTION) throw new Error("ADMIN_PASSWORD is required in production");
+  const row = db.prepare("SELECT id FROM admin_users WHERE username=?").get(username);
+  if (row && password) {
+    const hash = await bcrypt.hash(password, 12);
+    db.prepare("UPDATE admin_users SET password_hash=? WHERE id=?").run(hash, row.id);
+    return;
+  }
+  if (row) return;
   const temporaryPassword = password || crypto.randomBytes(18).toString("base64url");
   const hash = await bcrypt.hash(temporaryPassword, 12);
   db.prepare("INSERT INTO admin_users(username,password_hash,created_at) VALUES(?,?,?)")
-    .run(process.env.ADMIN_USERNAME || "admin", hash, new Date().toISOString());
+    .run(username, hash, new Date().toISOString());
   if (!password) {
     console.warn(`Development admin password: ${temporaryPassword}`);
   }
@@ -297,28 +303,8 @@ app.post("/api/admin/appointments/:id/remind", requireAdmin, requireCsrf, async 
   const date = new Date(a.appointment_at);
   const dateText = date.toLocaleString("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "full", timeStyle: "short" });
   const message = `Olá ${a.client_name}!\n\nLembrete da tua marcação na Xtreme Cut:\n${dateText}\nServiço: ${a.service}\n\nCaso precises de reagendar, responde a esta mensagem.`;
-
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_WHATSAPP_FROM;
-  if (sid && token && from) {
-    try {
-      const auth = Buffer.from(`${sid}:${token}`).toString("base64");
-      const body = new URLSearchParams({ From: `whatsapp:${from}`, To: `whatsapp:${a.phone.startsWith("+") ? a.phone : "+" + a.phone}`, Body: message });
-      const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-        method: "POST", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" }, body
-      });
-      if (!response.ok) throw new Error(`Twilio HTTP ${response.status}`);
-      addAudit(req, "whatsapp_reminder_sent", { id, method: "twilio" });
-      return res.json({ ok: true, method: "twilio" });
-    } catch (error) {
-      addAudit(req, "whatsapp_reminder_failed", { id, error: error.message });
-      return res.status(502).json({ error: "Falha ao enviar pelo WhatsApp. Usa o modo manual." });
-    }
-  }
-
-  const phone = a.phone.replace(/\D/g, "");
-  addAudit(req, "whatsapp_reminder_link_generated", { id });
+  const phone = a.phone.replace(/[^0-9]/g, "");
+  addAudit(req, "whatsapp_reminder_link_generated", { id, phone });
   res.json({ ok: true, method: "manual", url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}` });
 });
 
@@ -341,50 +327,5 @@ app.post("/api/admin/password", requireAdmin, requireCsrf, async (req, res) => {
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
 app.use(express.static(__dirname, { dotfiles: "deny", index: "index.html", maxAge: IS_PRODUCTION ? "1h" : 0 }));
 app.use((req, res) => res.status(404).send("404"));
-
-async function sendAutomaticReminder(a, kind) {
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_WHATSAPP_FROM;
-  if (!sid || !token || !from) return false;
-
-  const date = new Date(a.appointment_at);
-  const dateText = date.toLocaleString("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "full", timeStyle: "short" });
-  const prefix = kind === "24h" ? "Lembrete para amanhã" : "Lembrete: a tua marcação é daqui a duas horas";
-  const message = `Olá ${a.client_name}!\n\n${prefix}.\n${dateText}\nServiço: ${a.service}\n\nXtreme Cut — Alter do Chão`;
-  const auth = Buffer.from(`${sid}:${token}`).toString("base64");
-  const phone = a.phone.startsWith("+") ? a.phone : `+${a.phone}`;
-  const body = new URLSearchParams({ From: `whatsapp:${from}`, To: `whatsapp:${phone}`, Body: message });
-  const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-    method: "POST",
-    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
-    body
-  });
-  return response.ok;
-}
-
-async function runReminderScheduler() {
-  if (!IS_PRODUCTION) return;
-  const now = Date.now();
-  const rows = db.prepare("SELECT * FROM appointments WHERE status='confirmed'").all();
-  for (const a of rows) {
-    const diff = new Date(a.appointment_at).getTime() - now;
-    if (!a.reminder_24h_sent && diff > 23 * 60 * 60 * 1000 && diff < 25 * 60 * 60 * 1000) {
-      if (await sendAutomaticReminder(a, "24h")) {
-        db.prepare("UPDATE appointments SET reminder_24h_sent=1,updated_at=? WHERE id=?").run(new Date().toISOString(), a.id);
-        db.prepare("INSERT INTO audit_log(user_id,action,details,ip,created_at) VALUES(?,?,?,?,?)").run(null, "automatic_whatsapp_24h_sent", JSON.stringify({ id: a.id }), "scheduler", new Date().toISOString());
-      }
-    }
-    if (!a.reminder_2h_sent && diff > 60 * 60 * 1000 && diff < 3 * 60 * 60 * 1000) {
-      if (await sendAutomaticReminder(a, "2h")) {
-        db.prepare("UPDATE appointments SET reminder_2h_sent=1,updated_at=? WHERE id=?").run(new Date().toISOString(), a.id);
-        db.prepare("INSERT INTO audit_log(user_id,action,details,ip,created_at) VALUES(?,?,?,?,?)").run(null, "automatic_whatsapp_2h_sent", JSON.stringify({ id: a.id }), "scheduler", new Date().toISOString());
-      }
-    }
-  }
-}
-
-setInterval(runReminderScheduler, 15 * 60 * 1000);
-setTimeout(runReminderScheduler, 5000);
 
 app.listen(PORT, () => console.log(`Xtreme Cut disponível em http://localhost:${PORT}`));

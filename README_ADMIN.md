@@ -18,15 +18,9 @@ Abrir:
 
 Em produção, configurar HTTPS e usar um serviço como Render, Railway, Fly.io ou um servidor com Node.js.
 
-## Variáveis opcionais do WhatsApp
+## Lembretes pelo WhatsApp
 
-Copiar `.env.example` para `.env` e preencher:
-
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_AUTH_TOKEN`
-- `TWILIO_WHATSAPP_FROM`
-
-Sem estas credenciais, o painel utiliza uma ligação manual `wa.me` segura.
+Não é necessária integração automática. Em cada marcação existe o botão WhatsApp, que abre uma mensagem pronta com o nome, serviço e data da marcação para o telefone desse cliente.
 
 ## Painel
 

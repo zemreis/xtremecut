@@ -6,11 +6,13 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
+    "build": "node build.mjs",
     "start": "node server.js",
     "dev": "node --watch server.js",
     "audit": "npm.cmd audit --omit=dev"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.6.1",

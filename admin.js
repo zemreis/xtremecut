@@ -66,8 +66,8 @@ async function loadAppointments() {
   const rows = await api(`/api/admin/appointments${status ? `?status=${encodeURIComponent(status)}` : ""}`);
   const body = document.getElementById("appointmentsBody");
   body.innerHTML = rows.map((a) => `<tr>
-    <td><strong>${escapeHtml(a.client_name)}</strong></td><td>${escapeHtml(a.phone)}</td><td>${escapeHtml(a.service)}</td>
-    <td>${formatDate(a.appointment_at)}</td><td>${statusLabel(a.status)}</td>
+    <td><strong>${escapeHtml(a.clientName || a.client_name)}</strong></td><td>${escapeHtml(a.phone)}</td><td>${escapeHtml(a.service)}</td>
+    <td>${formatDate(a.appointmentAt || a.appointment_at)}</td><td>${statusLabel(a.status)}</td>
     <td>${escapeHtml((a.notes || "—").slice(0,180))}</td>
     <td><div class="actions">
       <button data-remind="${a.id}">WhatsApp</button>
@@ -78,9 +78,9 @@ async function loadAppointments() {
   const now = new Date();
   const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
   const weekEnd = new Date(now); weekEnd.setDate(now.getDate() + 7);
-  document.getElementById("todayCount").textContent = rows.filter((a) => sameDay(new Date(a.appointment_at), now) && a.status !== "cancelled").length;
-  document.getElementById("upcomingCount").textContent = rows.filter((a) => new Date(a.appointment_at) >= now && a.status === "confirmed").length;
-  document.getElementById("weekCount").textContent = rows.filter((a) => new Date(a.appointment_at) >= now && new Date(a.appointment_at) <= weekEnd && a.status !== "cancelled").length;
+  document.getElementById("todayCount").textContent = rows.filter((a) => sameDay(new Date(a.appointmentAt || a.appointment_at), now) && a.status !== "cancelled").length;
+  document.getElementById("upcomingCount").textContent = rows.filter((a) => new Date(a.appointmentAt || a.appointment_at) >= now && a.status === "confirmed").length;
+  document.getElementById("weekCount").textContent = rows.filter((a) => new Date(a.appointmentAt || a.appointment_at) >= now && new Date(a.appointmentAt || a.appointment_at) <= weekEnd && a.status !== "cancelled").length;
 }
 
 function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
