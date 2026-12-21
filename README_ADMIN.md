@@ -17,6 +17,24 @@ Abrir:
 
 Em produção, configurar HTTPS e usar um serviço como Render, Railway, Fly.io ou um servidor com Node.js.
 
+## Lembretes automáticos pelo WhatsApp
+
+A Netlify executa a função agendada uma vez por hora.
+
+1. Configura no Meta Business uma API WhatsApp Cloud.
+2. Aprova ou cria um template de lembrete com estas variáveis:
+   - nome do cliente
+   - período até à marcação
+   - data e hora
+   - serviço
+3. Configura na Netlify:
+   - `WHATSAPP_PHONE_NUMBER_ID`
+   - `WHATSAPP_ACCESS_TOKEN`
+   - `WHATSAPP_TEMPLATE_NAME`
+   - `WHATSAPP_TEMPLATE_LANGUAGE` (por exemplo `pt_PT`)
+4. Os lembretes são enviados 24 horas e 2 horas antes da marcação.
+5. Antes da aprovação do template, usa o botão manual WhatsApp no painel.
+
 ## Lembretes pelo WhatsApp
 
 Não é necessária integração automática. Em cada marcação existe o botão WhatsApp, que abre uma mensagem pronta com o nome, serviço e data da marcação para o telefone desse cliente.

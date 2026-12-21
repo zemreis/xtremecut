@@ -72,7 +72,7 @@ async function loadAppointments() {
   body.innerHTML = rows.map((a) => `<tr>
     <td><strong>${escapeHtml(a.clientName || a.client_name)}</strong></td><td>${escapeHtml(a.phone)}</td><td>${escapeHtml(a.service)}</td>
     <td>${formatDate(a.appointmentAt || a.appointment_at)}</td><td>${statusLabel(a.status)}</td>
-    <td>${escapeHtml((a.notes || "—").slice(0,180))}</td>
+    <td>${escapeHtml((a.notes || "—").slice(0,180))}<br><small>Lembretes: ${a.reminder24hSent ? "24h enviado" : "24h por enviar"} · ${a.reminder2hSent ? "2h enviado" : "2h por enviar"}</small></td>
     <td><div class="actions">
       <button data-remind="${a.id}">WhatsApp</button>
       <button data-status="${a.status === "cancelled" ? "confirmed" : "cancelled"}" data-id="${a.id}">${a.status === "cancelled" ? "Reativar" : "Cancelar"}</button>
